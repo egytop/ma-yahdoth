@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ما يحدث | موجزك الذكي</title>
+    <title>ما يحدث | موجزك الذكي العالمي</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -31,18 +31,19 @@
         </div>
     </header>
 
-    <!-- المحتوى الرئيسي -->
+    <!-- المحتوى الرئيسي للمنصة -->
     <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
-        <div id="tabsContainer" class="flex border-b border-zinc-200 dark:border-zinc-900 gap-2 mb-8 overflow-x-auto pb-px"></div>
+        <!-- شريط التبويبات العالمي الممتد -->
+        <div id="tabsContainer" class="flex border-b border-zinc-200 dark:border-zinc-900 gap-2 mb-8 overflow-x-auto pb-px scrollbar-none"></div>
         <div id="newsFeed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </main>
 
-    <!-- لوحة التحكم المنبثقة -->
+    <!-- لوحة التحكم -->
     <div id="controlPanelModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
         <div class="bg-white dark:bg-zinc-950 rounded-2xl p-6 max-w-2xl w-full border border-zinc-200 dark:border-zinc-800 shadow-xl max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-6">
-                <h2 id="modalTitle" class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">لوحة التحكم</h2>
-                <button id="closeModalBtn" class="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-bold text-xl">✕</button>
+                <h2 id="modalTitle" class="text-2xl font-bold">لوحة التحكم</h2>
+                <button id="closeModalBtn" class="text-zinc-500 font-bold text-xl">✕</button>
             </div>
             <form id="adminForm" class="space-y-4 bg-zinc-50 dark:bg-zinc-900 p-4 rounded-xl mb-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -53,11 +54,11 @@
                 <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold">+ نشر المصدر العام</button>
             </form>
             <div id="sourcesContainer" class="space-y-2"></div>
-            <button id="savePreferencesBtn" class="w-full mt-4 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-2 rounded-lg text-sm font-semibold hidden">حفظ تفضيلاتي الحالية</button>
+            <button id="savePreferencesBtn" class="w-full mt-4 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-2 rounded-lg text-sm font-semibold hidden">حفظ تفضيلاتي</button>
         </div>
     </div>
 
-    <!-- نافذة وضع القراءة المريح الداخلي النقي -->
+    <!-- نافذة وضع القراءة المطور متعدد الصور وعالي الجودة -->
     <div id="readerModal" class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4 hidden">
         <div class="bg-white dark:bg-zinc-900 rounded-3xl max-w-3xl w-full border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto flex flex-col">
             <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white dark:bg-zinc-900 z-10">
@@ -65,12 +66,17 @@
                     <span id="readerSource" class="font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-lg"></span>
                     <span id="readerTime"></span>
                 </div>
-                <button id="closeReaderBtn" class="bg-zinc-100 dark:bg-zinc-800 p-2 rounded-full font-bold">✕ إغلاق</button>
+                <button id="closeReaderBtn" class="bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full text-xs font-bold transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700">✕ إغلاق</button>
             </div>
             <div class="p-6 md:p-8 space-y-6 overflow-y-auto flex-grow">
-                <h1 id="readerTitle" class="text-2xl md:text-3xl font-black leading-snug"></h1>
-                <div id="readerImageContainer" class="w-full rounded-2xl overflow-hidden hidden"><img id="readerImage" src="" class="w-full h-auto max-h-[400px] object-cover mx-auto"></div>
-                <div id="readerContent" class="text-zinc-700 dark:text-zinc-300 text-lg leading-relaxed space-y-6 text-justify"></div>
+                <h1 id="readerTitle" class="text-2xl md:text-3xl font-black leading-snug text-zinc-900 dark:text-zinc-100"></h1>
+                
+                <!-- حاوية الصورة الرئيسية عالية الجودة -->
+                <div id="readerImageContainer" class="w-full rounded-2xl overflow-hidden shadow-sm hidden">
+                    <img id="readerImage" src="" class="w-full h-auto max-h-[420px] object-cover mx-auto" alt="غلاف الخبر الأصلي">
+                </div>
+
+                <div id="readerContent" class="space-y-6"></div>
             </div>
             <div class="p-4 border-t text-center"><a id="readerOriginalLink" href="#" target="_blank" class="text-xs text-zinc-400 underline">الانتقال للمصدر الأصلي</a></div>
         </div>
@@ -122,7 +128,7 @@
         });
 
         function renderAdminMenu() {
-            authArea.innerHTML = `<button id="openModalBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">⚙️ لوحة المدير</button> <button id="logoutBtn" class="text-xs text-red-500 hover:underline">خروج</button>`;
+            authArea.innerHTML = `<button id="openModalBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors">⚙️ لوحة المدير</button> <button id="logoutBtn" class="text-xs text-red-500 hover:underline">خروج</button>`;
             document.getElementById("openModalBtn").addEventListener("click", () => toggleModal(true));
             document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
         }
@@ -145,24 +151,37 @@
         }
         document.getElementById("closeModalBtn").addEventListener("click", () => toggleModal(false));
 
-        // ✨ استدعاء دالة الكشط السحابية المجانية من سيرفر Vercel بدلاً من Firebase Functions ✨
+        // 🚀 محرك الاستخلاص المعزز المزدوج للصور والنص الكامل
         window.openReader = async function(index) {
             const article = currentArticles[index]; if (!article) return;
             readerSource.innerText = article.sourceName; readerTime.innerText = article.time; readerTitle.innerText = article.title; readerOriginalLink.href = article.link;
-            if (article.image) { readerImage.src = article.image; readerImageContainer.classList.remove("hidden"); } else { readerImageContainer.classList.add("hidden"); }
+            
+            // عرض الغلاف الافتراضي مؤقتاً لحين سحب النسخة عالية الجودة
+            if (article.image) { readerImage.src = article.image; readerImageContainer.classList.remove("hidden"); } 
+            else { readerImageContainer.classList.add("hidden"); }
+            
             readerModal.classList.remove("hidden"); document.body.style.overflow = "hidden";
-
-            readerContent.innerHTML = `<div class="text-center py-12 flex flex-col items-center justify-center gap-3"><div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-zinc-400 animate-pulse">يقوم السيرفر المجاني الآن بسحب الخبر كاملاً بدون إعلانات...</p></div>`;
+            readerContent.innerHTML = `<div class="text-center py-12 flex flex-col items-center justify-center gap-3"><div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-zinc-400 animate-pulse">يقوم السيرفر بالتقاط الصور الأصلية والنص الكامل الفاخر...</p></div>`;
 
             try {
-                // استدعاء دالة api/extract المحلية على سيرفر Vercel الموحد
                 const response = await fetch(`/api/extract?url=${encodeURIComponent(article.link)}`);
                 const data = await response.json();
-                if (data && data.fullText) { readerContent.innerHTML = data.fullText; } 
-                else { throw new Error(); }
+                
+                if (data) {
+                    // 🌟 استبدال الغلاف بنسخة الـ High-Res المكتشفة من السيرفر
+                    if (data.highResImage) {
+                        readerImage.src = data.highResImage;
+                        readerImageContainer.classList.remove("hidden");
+                    }
+                    if (data.fullText && data.fullText.trim().length > 100) {
+                        readerContent.innerHTML = data.fullText;
+                        return;
+                    }
+                }
+                throw new Error();
             } catch (err) {
                 let fallbackText = article.fullContent ? article.fullContent.replace(/<[^>]*>/g, '').trim() : '';
-                readerContent.innerHTML = `<p class="mb-4">${fallbackText}</p><p class="text-amber-500 text-xs border-t border-dashed border-zinc-700 pt-2">⚠️ يعرض ملخص الخلاصة النظيف نظراً لرفض المصدر الخارجي للمزامنة الكاملة.</p>`;
+                readerContent.innerHTML = `<p class="mb-4 text-zinc-700 dark:text-zinc-300 text-lg leading-relaxed">${fallbackText}</p><p class="text-amber-500 text-xs border-t border-dashed border-zinc-700 pt-2">⚠️ يعرض ملخص الخلاصة النظيف.</p>`;
             }
         };
 
@@ -211,18 +230,22 @@
             }).join('');
         }
 
+        // 📑 الأقسام الإخبارية العالمية الموسعة
+        const globalCategories = ["سياسة", "اقتصاد وأعمال", "علوم وتكنولوجيا", "رياضة", "ثقافة وفنون", "صحة وبيئة"];
         function buildTabs() {
-            tabs = [...new Set(masterSources.map(s => s.category))]; if (tabs.length === 0) tabs = ["عام"];
+            tabs = [...new Set(masterSources.map(s => s.category))];
+            globalCategories.forEach(c => { if(tabs.includes(c) && !tabs.includes(c)) tabs.push(c); });
+            if (tabs.length === 0) tabs = ["عام"];
             if (!tabs.includes(activeTab)) activeTab = tabs[0];
-            tabsContainer.innerHTML = tabs.map(tab => `<button onclick="setActiveTab('${tab}')" class="py-3 px-6 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${activeTab === tab ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-extrabold' : 'border-transparent text-zinc-500'}">${tab}</button>`).join('');
+            tabsContainer.innerHTML = tabs.map(tab => `<button onclick="setActiveTab('${tab}')" class="py-3 px-6 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${activeTab === tab ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-extrabold' : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'}">${tab}</button>`).join('');
         }
         window.setActiveTab = function(tab) { activeTab = tab; buildTabs(); updateNewsFeed(); }
 
         async function updateNewsFeed() {
-            newsFeed.innerHTML = `<div class="col-span-full text-center py-20 flex flex-col items-center justify-center gap-3"><div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-zinc-400 text-sm">جاري سحب خلاصة الأخبار بالصور...</p></div>`;
+            newsFeed.innerHTML = `<div class="col-span-full text-center py-20 flex flex-col items-center justify-center gap-3"><div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-zinc-400 text-sm">جاري تحديث غرف الأخبار العالمية...</p></div>`;
             let filteredSources = masterSources.filter(s => s.category === activeTab);
             if (currentUser && !isAdmin) { filteredSources = filteredSources.filter(s => userSelectedSourceIds.includes(s.id)); }
-            if (filteredSources.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 bg-zinc-50 dark:bg-zinc-900/40 border border-dashed rounded-2xl"><p class="text-zinc-500">لا توجد مصادر أخبار مضافة.</p></div>`; return; }
+            if (filteredSources.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 bg-zinc-50 dark:bg-zinc-900/40 border border-dashed rounded-2xl border-zinc-300 dark:border-zinc-800"><p class="text-zinc-500">لا توجد مصادر مضافة في هذا القسم حالياً.</p></div>`; return; }
 
             try {
                 const promises = filteredSources.map(async (src) => {
@@ -242,15 +265,15 @@
                     return [];
                 });
                 const results = await Promise.all(promises); currentArticles = results.flat();
-                if (currentArticles.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 text-zinc-500"><p>يرجى مراجعة صلاحية الروابط.</p></div>`; return; }
+                if (currentArticles.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 text-zinc-500"><p>يرجى مراجعة روابط الأخبار.</p></div>`; return; }
                 renderArticles(currentArticles);
             } catch (error) { newsFeed.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">عطل فني مؤقت.</div>`; }
         }
 
         function renderArticles(articles) {
             newsFeed.innerHTML = articles.map((article, index) => {
-                const imageSection = article.image ? `<div class="w-full h-44 overflow-hidden"><img src="${article.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'"></div>` : '';
-                return `<article onclick="openReader(${index})" class="group cursor-pointer bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl overflow-hidden hover:shadow-md transition-all duration-200 flex flex-col justify-between transform hover:-translate-y-0.5"><div>${imageSection}<div class="p-5"><div class="flex items-center justify-between text-xs text-zinc-400 mb-2"><span class="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded">${article.sourceName}</span><span>${article.time}</span></div><h3 class="font-bold text-zinc-900 dark:text-zinc-100 text-base leading-snug group-hover:text-emerald-600 transition-colors">${article.title}</h3><p class="text-zinc-600 dark:text-zinc-400 text-xs mt-2 line-clamp-2 leading-relaxed">${article.description}</p></div></div><div class="px-5 pb-4 pt-0 text-left"><span class="inline-flex items-center text-xs font-bold text-emerald-600 group-hover:underline">اقرأ المقال بالكامل هنا ←</span></div></article>`;
+                const imageSection = article.image ? `<div class="w-full h-48 overflow-hidden bg-zinc-100 dark:bg-zinc-800"><img src="${article.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'"></div>` : '';
+                return `<article onclick="openReader(${index})" class="group cursor-pointer bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl overflow-hidden hover:shadow-md transition-all duration-200 flex flex-col justify-between transform hover:-translate-y-0.5 shadow-sm"><div>${imageSection}<div class="p-5"><div class="flex items-center justify-between text-xs text-zinc-400 mb-2"><span class="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded">${article.sourceName}</span><span>${article.time}</span></div><h3 class="font-bold text-zinc-900 dark:text-zinc-100 text-[16px] leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">${article.title}</h3><p class="text-zinc-500 dark:text-zinc-400 text-xs mt-2 line-clamp-2 leading-relaxed">${article.description}</p></div></div><div class="px-5 pb-4 pt-0 text-left"><span class="inline-flex items-center text-xs font-bold text-emerald-600 group-hover:underline">عرض التغطية الكاملة والملحقات ←</span></div></article>`;
             }).join('');
         }
     </script>
