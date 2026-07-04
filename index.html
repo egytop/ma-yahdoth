@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ما يحدث | موجزك الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- شريط الملاحة -->
+    <header class="border-b border-zinc-200 dark:border-zinc-900 bg-white/80 dark:bg-zinc-950/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl px-4 py-4 mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-500">ما يحدث</span>
+                <span id="adminBadge" class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 hidden font-bold">المدير العام</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="themeToggle" class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 text-sm font-medium">☀️ وضع نهاري</button>
+                <div id="authArea" class="flex items-center gap-3"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
+        <div id="tabsContainer" class="flex border-b border-zinc-200 dark:border-zinc-900 gap-2 mb-8 overflow-x-auto pb-px"></div>
+        <div id="newsFeed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <!-- لوحة التحكم المنبثقة -->
+    <div id="controlPanelModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white dark:bg-zinc-950 rounded-2xl p-6 max-w-2xl w-full border border-zinc-200 dark:border-zinc-800 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="modalTitle" class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">لوحة التحكم</h2>
+                <button id="closeModalBtn" class="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-bold text-xl">✕</button>
+            </div>
+            <form id="adminForm" class="space-y-4 bg-zinc-50 dark:bg-zinc-900 p-4 rounded-xl mb-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" id="sourceName" placeholder="اسم الموقع (الجزيرة)" required class="p-2.5 rounded-lg border bg-white dark:bg-zinc-800 text-sm">
+                    <input type="url" id="sourceUrl" placeholder="رابط الـ RSS" required class="p-2.5 rounded-lg border bg-white dark:bg-zinc-800 text-sm">
+                    <input type="text" id="sourceCategory" placeholder="التبويب (سياسة)" required class="p-2.5 rounded-lg border bg-white dark:bg-zinc-800 text-sm">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold">+ نشر المصدر العام</button>
+            </form>
+            <div id="sourcesContainer" class="space-y-2"></div>
+            <button id="savePreferencesBtn" class="w-full mt-4 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-2 rounded-lg text-sm font-semibold hidden">حفظ تفضيلاتي الحالية</button>
+        </div>
+    </div>
+
+    <!-- نافذة وضع القراءة المريح الداخلي النقي -->
+    <div id="readerModal" class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl max-w-3xl w-full border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white dark:bg-zinc-900 z-10">
+                <div class="flex items-center gap-2 text-xs text-zinc-400">
+                    <span id="readerSource" class="font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-lg"></span>
+                    <span id="readerTime"></span>
+                </div>
+                <button id="closeReaderBtn" class="bg-zinc-100 dark:bg-zinc-800 p-2 rounded-full font-bold">✕ إغلاق</button>
+            </div>
+            <div class="p-6 md:p-8 space-y-6 overflow-y-auto flex-grow">
+                <h1 id="readerTitle" class="text-2xl md:text-3xl font-black leading-snug"></h1>
+                <div id="readerImageContainer" class="w-full rounded-2xl overflow-hidden hidden"><img id="readerImage" src="" class="w-full h-auto max-h-[400px] object-cover mx-auto"></div>
+                <div id="readerContent" class="text-zinc-700 dark:text-zinc-300 text-lg leading-relaxed space-y-6 text-justify"></div>
+            </div>
+            <div class="p-4 border-t text-center"><a id="readerOriginalLink" href="#" target="_blank" class="text-xs text-zinc-400 underline">الانتقال للمصدر الأصلي</a></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2CZ5ntEXWg4p7CCNx5F4il0qufEAx-N0",
+            authDomain: "mayhdoth-dc809.firebaseapp.com",
+            projectId: "mayhdoth-dc809",
+            storageBucket: "mayhdoth-dc809.firebasestorage.app",
+            messagingSenderId: "178247484705",
+            appId: "1:178247484705:web:2ae1b3d3bf3f22084caa60",
+            measurementId: "G-RNC4BGTB2R"
+        };
+
+        const ADMIN_EMAIL = "m.elbayyada@gmail.com";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        let currentUser = null, isAdmin = false, masterSources = [], userSelectedSourceIds = [], activeTab = "", tabs = [], currentArticles = []; 
+
+        const authArea = document.getElementById("authArea"), adminBadge = document.getElementById("adminBadge"), tabsContainer = document.getElementById("tabsContainer"), newsFeed = document.getElementById("newsFeed"), controlPanelModal = document.getElementById("controlPanelModal"), adminForm = document.getElementById("adminForm"), sourcesContainer = document.getElementById("sourcesContainer"), modalTitle = document.getElementById("modalTitle"), listTitle = document.getElementById("listTitle"), savePreferencesBtn = document.getElementById("savePreferencesBtn");
+        const readerModal = document.getElementById("readerModal"), readerSource = document.getElementById("readerSource"), readerTime = document.getElementById("readerTime"), readerTitle = document.getElementById("readerTitle"), readerImageContainer = document.getElementById("readerImageContainer"), readerImage = document.getElementById("readerImage"), readerContent = document.getElementById("readerContent"), readerOriginalLink = document.getElementById("readerOriginalLink");
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            document.documentElement.classList.toggle("dark");
+            document.getElementById("themeToggle").innerText = document.documentElement.classList.contains("dark") ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+        });
+
+        function formatFeedDate(dateString) {
+            try { const date = new Date(dateString); return isNaN(date) ? "مؤخراً" : date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + " بتوقيتك"; } catch (e) { return "مؤخراً"; }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user; isAdmin = user && user.email === ADMIN_EMAIL;
+            try { await fetchMasterSources(); } catch (err) { console.error(err); }
+            if (user) {
+                if (isAdmin) { adminBadge.classList.remove("hidden"); renderAdminMenu(); } 
+                else { adminBadge.classList.add("hidden"); renderUserMenu(); try { await fetchUserPreferences(); } catch (err) { console.error(err); } }
+            } else { adminBadge.classList.add("hidden"); renderGuestMenu(); userSelectedSourceIds = []; }
+            buildTabs(); updateNewsFeed();
+        });
+
+        function renderAdminMenu() {
+            authArea.innerHTML = `<button id="openModalBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">⚙️ لوحة المدير</button> <button id="logoutBtn" class="text-xs text-red-500 hover:underline">خروج</button>`;
+            document.getElementById("openModalBtn").addEventListener("click", () => toggleModal(true));
+            document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+        }
+        function renderUserMenu() {
+            authArea.innerHTML = `<button id="openModalBtn" class="bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">⚙️ تخصيص مصادري</button> <button id="logoutBtn" class="text-xs text-red-500 hover:underline">خروج</button>`;
+            document.getElementById("openModalBtn").addEventListener("click", () => toggleModal(true));
+            document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+        }
+        function renderGuestMenu() {
+            authArea.innerHTML = `<button id="loginBtn" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">تسجيل الدخول بجوجل ☁️</button>`;
+            document.getElementById("loginBtn").addEventListener("click", () => { signInWithPopup(auth, provider).catch(e => alert(e.message)); });
+        }
+
+        function toggleModal(show) {
+            if (show) {
+                controlPanelModal.classList.remove("hidden");
+                if (isAdmin) { modalTitle.innerText = "لوحة تحكم المدير العام"; adminForm.classList.remove("hidden"); savePreferencesBtn.classList.add("hidden"); renderAdminSourcesList(); } 
+                else { modalTitle.innerText = "تخصيص مصادري المفضلة"; adminForm.classList.add("hidden"); savePreferencesBtn.classList.remove("hidden"); renderUserSourcesChecklist(); }
+            } else { controlPanelModal.classList.add("hidden"); }
+        }
+        document.getElementById("closeModalBtn").addEventListener("click", () => toggleModal(false));
+
+        // ✨ استدعاء دالة الكشط السحابية المجانية من سيرفر Vercel بدلاً من Firebase Functions ✨
+        window.openReader = async function(index) {
+            const article = currentArticles[index]; if (!article) return;
+            readerSource.innerText = article.sourceName; readerTime.innerText = article.time; readerTitle.innerText = article.title; readerOriginalLink.href = article.link;
+            if (article.image) { readerImage.src = article.image; readerImageContainer.classList.remove("hidden"); } else { readerImageContainer.classList.add("hidden"); }
+            readerModal.classList.remove("hidden"); document.body.style.overflow = "hidden";
+
+            readerContent.innerHTML = `<div class="text-center py-12 flex flex-col items-center justify-center gap-3"><div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-zinc-400 animate-pulse">يقوم السيرفر المجاني الآن بسحب الخبر كاملاً بدون إعلانات...</p></div>`;
+
+            try {
+                // استدعاء دالة api/extract المحلية على سيرفر Vercel الموحد
+                const response = await fetch(`/api/extract?url=${encodeURIComponent(article.link)}`);
+                const data = await response.json();
+                if (data && data.fullText) { readerContent.innerHTML = data.fullText; } 
+                else { throw new Error(); }
+            } catch (err) {
+                let fallbackText = article.fullContent ? article.fullContent.replace(/<[^>]*>/g, '').trim() : '';
+                readerContent.innerHTML = `<p class="mb-4">${fallbackText}</p><p class="text-amber-500 text-xs border-t border-dashed border-zinc-700 pt-2">⚠️ يعرض ملخص الخلاصة النظيف نظراً لرفض المصدر الخارجي للمزامنة الكاملة.</p>`;
+            }
+        };
+
+        function closeReader() { readerModal.classList.add("hidden"); document.body.style.overflow = "auto"; }
+        document.getElementById("closeReaderBtn").addEventListener("click", closeReader);
+        readerModal.addEventListener("click", (e) => { if (e.target === readerModal) closeReader(); });
+
+        async function fetchMasterSources() {
+            const querySnapshot = await getDocs(collection(db, "master_sources")); masterSources = [];
+            querySnapshot.forEach((doc) => { masterSources.push({ id: doc.id, ...doc.data() }); });
+        }
+        async function fetchUserPreferences() {
+            if (!currentUser) return;
+            const docRef = doc(db, "user_preferences", currentUser.uid), docSnap = await getDoc(docRef);
+            if (docSnap.exists()) { userSelectedSourceIds = docSnap.data().selectedSources || []; } else { userSelectedSourceIds = masterSources.map(s => s.id); }
+        }
+
+        adminForm.addEventListener("submit", async (e) => {
+            e.preventDefault(); if (!isAdmin) return;
+            const name = document.getElementById("sourceName").value, url = document.getElementById("sourceUrl").value.trim(), category = document.getElementById("sourceCategory").value.trim(), docRef = doc(collection(db, "master_sources"));
+            await setDoc(docRef, { name, url, category }); masterSources.push({ id: docRef.id, name, url, category });
+            adminForm.reset(); buildTabs(); renderAdminSourcesList(); updateNewsFeed();
+        });
+
+        window.deleteMasterSource = async function(id) {
+            if (!isAdmin) return;
+            if (confirm("هل أنت متأكد من الحذف؟")) { await deleteDoc(doc(db, "master_sources", id)); masterSources = masterSources.filter(src => src.id !== id); buildTabs(); renderAdminSourcesList(); updateNewsFeed(); }
+        }
+
+        savePreferencesBtn.addEventListener("click", async () => {
+            if (!currentUser) return;
+            const checkboxes = document.querySelectorAll(".source-checkbox"); userSelectedSourceIds = [];
+            checkboxes.forEach(cb => { if (cb.checked) userSelectedSourceIds.push(cb.value); });
+            await setDoc(doc(db, "user_preferences", currentUser.uid), { selectedSources: userSelectedSourceIds }); toggleModal(false); updateNewsFeed();
+        });
+
+        function renderAdminSourcesList() {
+            if (masterSources.length === 0) { sourcesContainer.innerHTML = `<p class="text-zinc-500 text-sm text-center py-4">لا مصادر حالياً.</p>`; return; }
+            sourcesContainer.innerHTML = masterSources.map(src => `<div class="flex justify-between items-center p-3 bg-zinc-100 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800"><div><span class="font-medium">${src.name}</span><span class="mr-2 text-xs px-2 py-0.5 bg-amber-500/10 text-amber-500 rounded font-semibold">${src.category}</span></div><button onclick="deleteMasterSource('${src.id}')" class="text-red-500 text-sm">حذف</button></div>`).join('');
+        }
+        function renderUserSourcesChecklist() {
+            if (masterSources.length === 0) { sourcesContainer.innerHTML = `<p class="text-zinc-500 text-sm text-center py-4">لا مصادر معتمدة.</p>`; return; }
+            sourcesContainer.innerHTML = masterSources.map(src => {
+                const isChecked = userSelectedSourceIds.includes(src.id) ? "checked" : "";
+                return `<label class="flex items-center justify-between p-3 bg-zinc-100 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800 cursor-pointer"><div class="flex items-center gap-3"><input type="checkbox" value="${src.id}" ${isChecked} class="source-checkbox w-4 h-4 text-emerald-600"><div><span class="font-medium">${src.name}</span></div></div></label>`;
+            }).join('');
+        }
+
+        function buildTabs() {
+            tabs = [...new Set(masterSources.map(s => s.category))]; if (tabs.length === 0) tabs = ["عام"];
+            if (!tabs.includes(activeTab)) activeTab = tabs[0];
+            tabsContainer.innerHTML = tabs.map(tab => `<button onclick="setActiveTab('${tab}')" class="py-3 px-6 text-sm font-bold border-b-2 transition-all whitespace-nowrap ${activeTab === tab ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-extrabold' : 'border-transparent text-zinc-500'}">${tab}</button>`).join('');
+        }
+        window.setActiveTab = function(tab) { activeTab = tab; buildTabs(); updateNewsFeed(); }
+
+        async function updateNewsFeed() {
+            newsFeed.innerHTML = `<div class="col-span-full text-center py-20 flex flex-col items-center justify-center gap-3"><div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-zinc-400 text-sm">جاري سحب خلاصة الأخبار بالصور...</p></div>`;
+            let filteredSources = masterSources.filter(s => s.category === activeTab);
+            if (currentUser && !isAdmin) { filteredSources = filteredSources.filter(s => userSelectedSourceIds.includes(s.id)); }
+            if (filteredSources.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 bg-zinc-50 dark:bg-zinc-900/40 border border-dashed rounded-2xl"><p class="text-zinc-500">لا توجد مصادر أخبار مضافة.</p></div>`; return; }
+
+            try {
+                const promises = filteredSources.map(async (src) => {
+                    try {
+                        const response = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`);
+                        const data = await response.json();
+                        if (data.status === 'ok' && data.items) {
+                            return data.items.map(item => {
+                                let detectedImg = item.thumbnail || "";
+                                if (!detectedImg && item.enclosure && item.enclosure.link) { detectedImg = item.enclosure.link; }
+                                if (!detectedImg && item.description) { const imgMatch = item.description.match(/<img[^>]+src="([^">]+)"/); if (imgMatch) detectedImg = imgMatch[1]; }
+                                let cleanDesc = item.description ? item.description.replace(/<[^>]*>/g, '').trim() : '';
+                                return { title: item.title, description: cleanDesc.substring(0, 110) + '...', fullContent: item.content || item.description, sourceName: src.name, time: formatFeedDate(item.pubDate), link: item.link, image: detectedImg };
+                            });
+                        }
+                    } catch (e) { console.error(e); }
+                    return [];
+                });
+                const results = await Promise.all(promises); currentArticles = results.flat();
+                if (currentArticles.length === 0) { newsFeed.innerHTML = `<div class="col-span-full text-center py-20 text-zinc-500"><p>يرجى مراجعة صلاحية الروابط.</p></div>`; return; }
+                renderArticles(currentArticles);
+            } catch (error) { newsFeed.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">عطل فني مؤقت.</div>`; }
+        }
+
+        function renderArticles(articles) {
+            newsFeed.innerHTML = articles.map((article, index) => {
+                const imageSection = article.image ? `<div class="w-full h-44 overflow-hidden"><img src="${article.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'"></div>` : '';
+                return `<article onclick="openReader(${index})" class="group cursor-pointer bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl overflow-hidden hover:shadow-md transition-all duration-200 flex flex-col justify-between transform hover:-translate-y-0.5"><div>${imageSection}<div class="p-5"><div class="flex items-center justify-between text-xs text-zinc-400 mb-2"><span class="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded">${article.sourceName}</span><span>${article.time}</span></div><h3 class="font-bold text-zinc-900 dark:text-zinc-100 text-base leading-snug group-hover:text-emerald-600 transition-colors">${article.title}</h3><p class="text-zinc-600 dark:text-zinc-400 text-xs mt-2 line-clamp-2 leading-relaxed">${article.description}</p></div></div><div class="px-5 pb-4 pt-0 text-left"><span class="inline-flex items-center text-xs font-bold text-emerald-600 group-hover:underline">اقرأ المقال بالكامل هنا ←</span></div></article>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
